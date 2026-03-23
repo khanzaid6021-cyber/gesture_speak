@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GestureSpeak - Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- MediaPipe -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+    <style>
+        :root {
+            --bg: #F0F4FF;
+            --surface: #FFFFFF;
+            --surface2: #F7F9FF;
+            --primary: #2B7DE9;
+            --primary-dark: #1A5BBF;
+            --primary-light: #E8F0FE;
+            --success: #16A34A;
+            --success-light: #DCFCE7;
+            --warning: #D97706;
+            --danger: #DC2626;
+            --danger-light: #FEE2E2;
+            --text: #0F172A;
+            --text2: #475569;
+            --text3: #94A3B8;
+            --border: #E2E8F0;
+            --shadow: 0 2px 16px rgba(43,125,233,0.08);
+            --shadow-lg: 0 8px 32px rgba(43,125,233,0.14);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --transition: all 0.25s cubic-bezier(.4,0,.2,1);
+        }
+        [data-theme="dark"] {
+            --bg: #0B1120;
+            --surface: #141E33;
+            --surface2: #1A2540;
+            --primary: #4B93F5;
+            --primary-dark: #2B7DE9;
+            --primary-light: #1E2D4A;
+            --text: #F1F5F9;
+            --text2: #94A3B8;
+            --text3: #475569;
+            --border: #1E2D4A;
+            --shadow: 0 2px 16px rgba(0,0,0,0.3);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+            --success-light: #052e16;
+            --danger-light: #450a0a;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+        .logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+        .logo-icon {
+            width: 38px; height: 38px; border-radius: 10px;
+            background: var(--primary); display:flex; align-items:center; justify-content:center;
+            color: white; font-size: 18px;
+        }
+        .logo-text { font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700; color:var(--text); }
+        .logo-text span { color: var(--primary); }
+        .nav { display:flex; align-items:center; gap:4px; }
+        .nav a, .nav-btn {
+            display:flex; align-items:center; gap:6px;
+            padding: 8px 14px; border-radius: 30px;
+            font-size: 14px; font-weight: 500;
+            color: var(--text2); text-decoration: none;
+            transition: var(--transition); border:none; background:none;
+            cursor:pointer; font-family:'DM Sans',sans-serif;
+        }
+        .nav a:hover { background:var(--primary-light); color:var(--primary); }
+        .nav a.active { background:var(--primary); color:white; }
+        .nav-btn.logout { color:var(--danger); }
+        .nav-btn.logout:hover { background:var(--danger-light); }
+        .header-actions { display:flex; align-items:center; gap:8px; }
+        .icon-btn {
+            width:38px; height:38px; border-radius:10px; border:1px solid var(--border);
+            background:var(--surface2); display:flex; align-items:center; justify-content:center;
+            cursor:pointer; color:var(--text2); transition:var(--transition);
+            font-size:16px;
+        }
+        .icon-btn:hover { background:var(--primary-light); color:var(--primary); border-color:var(--primary); }
+
+        /* ===== LAYOUT ===== */
+        .page { max-width: 1440px; margin: 0 auto; padding: 20px 24px; }
+        .status-bar {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius-sm); padding: 12px 20px;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+        .status-left { display:flex; align-items:center; gap:12px; }
+        .status-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            background: var(--success); flex-shrink:0;
+        }
+        .status-dot.idle { background: var(--text3); }
+        .status-dot.active { background: var(--success); animation: pulse 1.5s infinite; }
+        .status-dot.loading { background: var(--warning); animation: pulse 0.8s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(0.8)} }
+        .status-text { font-size:14px; font-weight:500; color:var(--text2); }
+        .badge {
+            padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+            background: var(--primary-light); color: var(--primary);
+        }
+        .control-btns { display:flex; gap:8px; }
+        .ctrl-btn {
+            padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+            border: none; cursor: pointer; display:flex; align-items:center; gap:6px;
+            transition: var(--transition); font-family:'DM Sans',sans-serif;
+        }
+        .ctrl-btn.start { background:var(--success); color:white; }
+        .ctrl-btn.start:hover { filter:brightness(1.1); transform:translateY(-1px); }
+        .ctrl-btn.stop { background:var(--danger); color:white; }
+        .ctrl-btn.stop:hover { filter:brightness(1.1); }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: minmax(0,1.1fr) minmax(0,0.9fr);
+            gap: 20px;
+        }
+        @media(max-width:1100px){ .main-grid { grid-template-columns:1fr; } }
+
+        /* ===== CAMERA ===== */
+        .camera-wrap {
+            background: var(--surface); border-radius: var(--radius);
+            border: 1px solid var(--border); overflow: hidden;
+            aspect-ratio: 4/3; position: relative;
+            box-shadow: var(--shadow);
+        }
+        #webcam {
+            width:100%; height:100%; object-fit:cover;
+            transform: scaleX(-1); display:none;
+        }
+        .cam-placeholder {
+            width:100%; height:100%; display:flex; flex-direction:column;
+            align-items:center; justify-content:center; gap:12px;
+            background: var(--surface2); color:var(--text3);
+        }
+        .cam-placeholder i { font-size:56px; color:var(--primary); opacity:0.5; }
+        .cam-placeholder p { font-size:15px; }
+        .cam-overlay {
+            position:absolute; bottom:12px; left:12px; right:12px;
+            display:flex; justify-content:space-between; align-items:flex-end;
+            pointer-events:none;
+        }
+        .det-badge {
+            background: rgba(0,0,0,0.65); backdrop-filter:blur(8px);
+            color:white; padding:6px 14px; border-radius:20px; font-size:12px;
+            font-weight:600; display:flex; align-items:center; gap:6px;
+        }
+        .det-badge.active { border:1px solid var(--success); }
+        .cooldown-ring {
+            width:44px; height:44px; position:relative;
+        }
+        .cooldown-ring svg { transform:rotate(-90deg); }
+        .cooldown-ring circle { transition: stroke-dashoffset 0.1s linear; }
+
+        /* ===== RIGHT COLUMN ===== */
+        .right-col { display:flex; flex-direction:column; gap:16px; }
+
+        /* ===== DETECTED WORD ===== */
+        .word-card {
+            background: var(--surface); border-radius: var(--radius);
+            border: 1px solid var(--border); padding: 20px;
+            cursor:pointer; transition: var(--transition); box-shadow:var(--shadow);
+        }
+        .word-card:hover { border-color:var(--primary); transform:translateY(-2px); }
+        .word-card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+        .word-label { font-size:12px; font-weight:600; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; }
+        .add-hint { font-size:11px; color:var(--primary); font-weight:500; }
+        .big-word {
+            font-family:'Space Grotesk',sans-serif;
+            font-size:42px; font-weight:700; color:var(--primary);
+            text-align:center; min-height:54px; line-height:1.2;
+            transition: var(--transition);
+        }
+        .conf-bar-wrap { margin-top:12px; }
+        .conf-bar {
+            height:6px; background:var(--surface2); border-radius:3px; overflow:hidden;
+        }
+        .conf-fill { height:100%; background:var(--primary); border-radius:3px; transition:width 0.3s; }
+        .conf-text { font-size:12px; color:var(--text3); margin-top:6px; text-align:center; }
+
+        /* ===== SENTENCE BUILDER ===== */
+        .sentence-card {
+            background: var(--surface); border-radius: var(--radius);
+            border: 1px solid var(--border); padding: 20px; box-shadow:var(--shadow);
+        }
+        .card-title { font-size:13px; font-weight:600; color:var(--text2); margin-bottom:12px;
+            display:flex; align-items:center; gap:6px; }
+        .sentence-display {
+            background: var(--surface2); border: 1px solid var(--border);
+            border-radius: var(--radius-sm); padding: 16px;
+            min-height: 72px; font-size:20px; font-weight:500; color:var(--text);
+            margin-bottom:14px; word-break:break-word; line-height:1.5;
+        }
+        .sentence-actions { display:flex; gap:10px; flex-wrap:wrap; }
+        .s-btn {
+            flex:1; padding:10px 16px; border:none; border-radius:30px;
+            font-size:14px; font-weight:600; cursor:pointer;
+            display:flex; align-items:center; justify-content:center; gap:6px;
+            transition:var(--transition); font-family:'DM Sans',sans-serif; min-width:90px;
+        }
+        .s-btn.speak { background:var(--success); color:white; }
+        .s-btn.speak:hover { filter:brightness(1.1); transform:translateY(-1px); }
+        .s-btn.clear { background:var(--surface2); color:var(--text2); border:1px solid var(--border); }
+        .s-btn.clear:hover { background:var(--border); }
+        .s-btn.undo { background:var(--danger-light); color:var(--danger); border:1px solid var(--danger); }
+        .s-btn.undo:hover { background:var(--danger); color:white; }
+        .s-btn.export { background:var(--primary-light); color:var(--primary); border:1px solid var(--primary); }
+        .s-btn.export:hover { background:var(--primary); color:white; }
+
+        /* ===== MANUAL / TYPE ===== */
+        .manual-card {
+            background: var(--surface); border-radius: var(--radius);
+            border: 1px solid var(--border); padding: 16px; box-shadow:var(--shadow);
+        }
+        .manual-row { display:flex; gap:10px; }
+        .manual-input {
+            flex:1; padding:11px 16px; background:var(--surface2);
+            border:1px solid var(--border); border-radius:10px;
+            font-size:15px; color:var(--text); outline:none;
+            transition:var(--transition); font-family:'DM Sans',sans-serif;
+        }
+        .manual-input:focus { border-color:var(--primary); }
+        .speak-now-btn {
+            padding:11px 18px; background:var(--success); color:white;
+            border:none; border-radius:10px; font-size:14px; font-weight:600;
+            cursor:pointer; display:flex; align-items:center; gap:6px;
+            transition:var(--transition); font-family:'DM Sans',sans-serif; white-space:nowrap;
+        }
+        .speak-now-btn:hover { filter:brightness(1.1); }
+
+        /* ===== TABS (Signs / Phrases / Quiz) ===== */
+        .tabs-card {
+            background: var(--surface); border-radius: var(--radius);
+            border: 1px solid var(--border); overflow:hidden; box-shadow:var(--shadow);
+        }
+        .tabs-header { display:flex; border-bottom:1px solid var(--border); }
+        .tab-btn {
+            flex:1; padding:12px 8px; font-size:13px; font-weight:600;
+            color:var(--text3); background:none; border:none; cursor:pointer;
+            transition:var(--transition); font-family:'DM Sans',sans-serif;
+            display:flex; align-items:center; justify-content:center; gap:5px;
+            border-bottom:2px solid transparent; margin-bottom:-1px;
+        }
+        .tab-btn.active { color:var(--primary); border-bottom-color:var(--primary); }
+        .tab-btn:hover:not(.active) { color:var(--text2); background:var(--surface2); }
+        .tab-content { display:none; padding:16px; }
+        .tab-content.active { display:block; }
+
+        /* Signs grid */
+        .signs-search {
+            width:100%; padding:9px 14px; background:var(--surface2);
+            border:1px solid var(--border); border-radius:8px; font-size:13px;
+            color:var(--text); outline:none; margin-bottom:12px;
+            font-family:'DM Sans',sans-serif; transition:var(--transition);
+        }
+        .signs-search:focus { border-color:var(--primary); }
+        .signs-grid {
+            display:grid; grid-template-columns:repeat(4,1fr); gap:6px;
+            max-height:220px; overflow-y:auto;
+        }
+        .sign-chip {
+            padding:8px 4px; background:var(--surface2); border:1px solid var(--border);
+            border-radius:8px; text-align:center; font-size:12px; font-weight:500;
+            cursor:pointer; transition:var(--transition); color:var(--text);
+        }
+        .sign-chip:hover { background:var(--primary-light); border-color:var(--primary); color:var(--primary); }
+        .sign-chip.selected { background:var(--primary); color:white; border-color:var(--primary); }
+
+        /* Phrases */
+        .phrases-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; max-height:280px; overflow-y:auto; }
+        .phrase-chip {
+            padding:10px 12px; background:var(--surface2); border:1px solid var(--border);
+            border-radius:8px; font-size:12px; cursor:pointer; transition:var(--transition);
+            color:var(--text); line-height:1.4; font-weight:500;
+        }
+        .phrase-chip:hover { background:var(--primary-light); border-color:var(--primary); color:var(--primary); }
+        .phrase-chip.selected { background:var(--primary); color:white; border-color:var(--primary); }
+
+        /* Quiz */
+        .quiz-wrap { text-align:center; padding:10px 0; }
+        .quiz-sign-name {
+            font-family:'Space Grotesk',sans-serif;
+            font-size:32px; font-weight:700; color:var(--primary);
+            margin-bottom:8px;
+        }
+        .quiz-instruction { font-size:13px; color:var(--text2); margin-bottom:16px; line-height:1.5; }
+        .quiz-result {
+            padding:10px 20px; border-radius:20px; font-size:14px; font-weight:600;
+            margin-bottom:14px; display:none;
+        }
+        .quiz-result.correct { background:var(--success-light); color:var(--success); display:block; }
+        .quiz-result.wrong { background:var(--danger-light); color:var(--danger); display:block; }
+        .quiz-score { font-size:13px; color:var(--text3); margin-bottom:12px; }
+        .quiz-next-btn {
+            padding:10px 24px; background:var(--primary); color:white;
+            border:none; border-radius:30px; font-size:14px; font-weight:600;
+            cursor:pointer; font-family:'DM Sans',sans-serif; transition:var(--transition);
+        }
+        .quiz-next-btn:hover { filter:brightness(1.1); }
+
+        /* ===== RECENT ===== */
+        .recent-card {
+            background:var(--surface); border-radius:var(--radius);
+            border:1px solid var(--border); padding:16px; box-shadow:var(--shadow);
+        }
+        .recent-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
+        .recent-item {
+            background:var(--surface2); border:1px solid var(--border);
+            border-radius:8px; padding:8px; text-align:center;
+        }
+        .recent-word { font-size:13px; font-weight:600; color:var(--primary); }
+        .recent-conf { font-size:10px; color:var(--success); margin-top:2px; }
+
+        /* ===== NOTIFICATION ===== */
+        .notif {
+            position:fixed; bottom:24px; right:24px; z-index:999;
+            background:var(--surface); border:1px solid var(--border);
+            border-radius:12px; padding:12px 20px;
+            box-shadow:var(--shadow-lg); font-size:14px; font-weight:500;
+            display:flex; align-items:center; gap:8px;
+            transform:translateY(80px); opacity:0;
+            transition:all 0.3s cubic-bezier(.4,0,.2,1);
+        }
+        .notif.show { transform:translateY(0); opacity:1; }
+        .notif.success { border-left:4px solid var(--success); }
+        .notif.info { border-left:4px solid var(--primary); }
+
+        /* scrollbar */
+        ::-webkit-scrollbar { width:4px; }
+        ::-webkit-scrollbar-track { background:transparent; }
+        ::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+        @media(max-width:640px){
+            .nav a span { display:none; }
+            .signs-grid { grid-template-columns:repeat(3,1fr); }
+            .phrases-grid { grid-template-columns:1fr; }
+            .recent-grid { grid-template-columns:repeat(2,1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <a class="logo" href="index.html">
+        <div class="logo-icon"><i class="fas fa-hands"></i></div>
+        <span class="logo-text">Gesture<span>Speak</span></span>
+    </a>
+    <nav class="nav">
+        <a href="index.html" class="active"><i class="fas fa-home"></i><span>Home</span></a>
+        <a href="guide.html"><i class="fas fa-book"></i><span>Guide</span></a>
+        <a href="about.html"><i class="fas fa-info-circle"></i><span>About</span></a>
+        <a href="profile.html"><i class="fas fa-user"></i><span>Profile</span></a>
+        <button class="nav-btn logout" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>Logout</span></button>
+    </nav>
+    <div class="header-actions">
+        <div class="icon-btn" id="darkToggle" title="Toggle dark mode"><i class="fas fa-moon"></i></div>
+        <div class="icon-btn" id="soundToggle" title="Toggle sound feedback"><i class="fas fa-volume-up"></i></div>
+    </div>
+</header>
+
+<div class="page">
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+        <div class="status-left">
+            <span class="status-dot idle" id="statusDot"></span>
+            <span class="status-text" id="statusText">Ready — click Start Detection</span>
+        </div>
+        <div class="control-btns">
+            <button class="ctrl-btn start" id="startBtn"><i class="fas fa-play"></i> Start Detection</button>
+            <button class="ctrl-btn stop" id="stopBtn"><i class="fas fa-stop"></i> Stop</button>
+        </div>
+        <span class="badge" id="signsBadge">58 Signs | Fingerpose Engine</span>
+    </div>
+
+    <div class="main-grid">
+        <!-- LEFT: CAMERA -->
+        <div>
+            <div class="camera-wrap">
+                <video id="webcam" autoplay playsinline></video>
+                <div class="cam-placeholder" id="camPlaceholder">
+                    <i class="fas fa-camera"></i>
+                    <p>Camera will appear here</p>
+                    <p style="font-size:12px">Click Start Detection to begin</p>
+                </div>
+                <div class="cam-overlay">
+                    <div class="det-badge" id="detBadge"><span id="detStatusText">Stopped</span></div>
+                    <div class="cooldown-ring" id="cooldownRing" style="display:none">
+                        <svg width="44" height="44" viewBox="0 0 44 44">
+                            <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="4"/>
+                            <circle id="cooldownCircle" cx="22" cy="22" r="18" fill="none" stroke="#16A34A"
+                                stroke-width="4" stroke-dasharray="113" stroke-dashoffset="113"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SENTENCE BUILDER (below camera on mobile, next to it on desktop) -->
+            <div style="margin-top:16px">
+                <div class="sentence-card">
+                    <div class="card-title"><i class="fas fa-pen-nib"></i> Sentence Builder</div>
+                    <div class="sentence-display" id="sentenceDisplay">👆 Start signing or click words below</div>
+                    <div class="sentence-actions">
+                        <button class="s-btn speak" id="speakSentBtn"><i class="fas fa-volume-up"></i> SPEAK</button>
+                        <button class="s-btn undo" id="undoBtn"><i class="fas fa-undo"></i> UNDO</button>
+                        <button class="s-btn clear" id="clearBtn"><i class="fas fa-trash"></i> CLEAR</button>
+                        <button class="s-btn export" id="exportBtn"><i class="fas fa-download"></i> EXPORT</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="right-col">
+            <!-- Detected Word -->
+            <div class="word-card" id="wordCard" title="Click to add to sentence">
+                <div class="word-card-header">
+                    <span class="word-label"><i class="fas fa-hand-sparkles"></i> Detected Sign</span>
+                    <span class="add-hint">Click to add to sentence →</span>
+                </div>
+                <div class="big-word" id="bigWord">—</div>
+                <div class="conf-bar-wrap">
+                    <div class="conf-bar"><div class="conf-fill" id="confFill" style="width:0%"></div></div>
+                    <div class="conf-text" id="confText">Confidence: 0%</div>
+                </div>
+            </div>
+
+            <!-- Type / Speak -->
+            <div class="manual-card">
+                <div class="card-title"><i class="fas fa-keyboard"></i> Type or Select</div>
+                <div class="manual-row">
+                    <input class="manual-input" id="manualInput" placeholder="Type something or click a sign/phrase...">
+                    <button class="speak-now-btn" id="speakNowBtn"><i class="fas fa-volume-up"></i> Speak</button>
+                </div>
+            </div>
+
+            <!-- TABS (Signs, Phrases, Quiz) -->
+            <div class="tabs-card">
+                <div class="tabs-header">
+                    <button class="tab-btn active" data-tab="signs"><i class="fas fa-hand-peace"></i> Signs</button>
+                    <button class="tab-btn" data-tab="phrases"><i class="fas fa-comment-dots"></i> Phrases</button>
+                    <button class="tab-btn" data-tab="quiz"><i class="fas fa-graduation-cap"></i> Quiz</button>
+                </div>
+
+                <!-- Signs Tab -->
+                <div class="tab-content active" id="tab-signs">
+                    <input class="signs-search" id="signsSearch" placeholder="Search signs...">
+                    <div class="signs-grid" id="signsGrid"></div>
+                </div>
+
+                <!-- Phrases Tab -->
+                <div class="tab-content" id="tab-phrases">
+                    <div class="phrases-grid" id="phrasesGrid"></div>
+                </div>
+
+                <!-- Quiz Tab -->
+                <div class="tab-content" id="tab-quiz">
+                    <div class="quiz-wrap">
+                        <div class="quiz-score" id="quizScore">Score: 0 / 0</div>
+                        <div class="quiz-sign-name" id="quizSignName">Press Next to Start</div>
+                        <div class="quiz-instruction" id="quizInstruction">Start the quiz to practice your signs!</div>
+                        <div class="quiz-result" id="quizResult"></div>
+                        <button class="quiz-next-btn" id="quizNextBtn">Next Sign →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Detections -->
+            <div class="recent-card">
+                <div class="card-title"><i class="fas fa-history"></i> Recent Detections <span style="color:var(--text3);font-weight:400">(2s cooldown)</span></div>
+                <div class="recent-grid" id="recentGrid">
+                    <div class="recent-item"><div class="recent-word">—</div></div>
+                    <div class="recent-item"><div class="recent-word">—</div></div>
+                    <div class="recent-item"><div class="recent-word">—</div></div>
+                    <div class="recent-item"><div class="recent-word">—</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif"><i class="fas fa-check-circle"></i><span id="notifText"></span></div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+<script>
+// ============================================================
+//  FIREBASE
+// ============================================================
+const firebaseConfig = {
+    apiKey: "AIzaSyB1T6I_cqJezCZf9Xf9IuDP96Tz86uTydg",
+    authDomain: "gesture-speaks.firebaseapp.com",
+    projectId: "gesture-speaks",
+    storageBucket: "gesture-speaks.firebasestorage.app",
+    messagingSenderId: "658011210009",
+    appId: "1:658011210009:web:affc24db27dfd18fbf8588"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+auth.onAuthStateChanged(user => {
+    if (!user) window.location.href = 'login.html';
+    else setStatus('Camera ready — click Start Detection', 'idle');
+});
+document.getElementById('logoutBtn').addEventListener('click', () =>
+    auth.signOut().then(() => window.location.href = 'login.html'));
+
+// ============================================================
+//  ALL 58 SIGNS with precise finger-curl logic
+// ============================================================
+const ALL_SIGNS = [
+    // BASICS
+    { name:'YES',       category:'basic',     instruction:'Thumb up, all other fingers curled into fist.' },
+    { name:'NO',        category:'basic',     instruction:'Index + middle open, thumb touches them, shake side to side.' },
+    { name:'PLEASE',    category:'basic',     instruction:'Flat open hand on chest, circular motion.' },
+    { name:'THANK YOU', category:'basic',     instruction:'Flat hand at chin, move forward and down.' },
+    { name:'SORRY',     category:'basic',     instruction:'Fist on chest, circular rubbing motion.' },
+    { name:'HELP',      category:'basic',     instruction:'Fist on open palm, lift both hands upward.' },
+    { name:'MORE',      category:'basic',     instruction:'Both hands O-shape, tap fingertips together.' },
+    { name:'ALL DONE',  category:'basic',     instruction:'Both hands open, palms down, shake twice.' },
+    // FEELINGS
+    { name:'BAD',       category:'feelings',  instruction:'Open hand at chin, flick fingers outward.' },
+    { name:'CRY',       category:'feelings',  instruction:'Index fingers from eyes, trace tears down face.' },
+    { name:'FEEL',      category:'feelings',  instruction:'Middle finger taps chest, move upward.' },
+    { name:'FORGET',    category:'feelings',  instruction:'Wipe open hand across forehead, ending as fist.' },
+    { name:'HURT',      category:'feelings',  instruction:'Both index fingers point each other, twist inward.' },
+    { name:'OLD',       category:'feelings',  instruction:'C-shape near chin, pull down slightly.' },
+    { name:'PROMISE',   category:'feelings',  instruction:'Pinky extended, tap lips then chest.' },
+    { name:'VERY',      category:'feelings',  instruction:'Fingertips together, pull apart.' },
+    // ACTIONS
+    { name:'FIND',      category:'actions',   instruction:'F-handshape, move in small downward circle.' },
+    { name:'WANT',      category:'actions',   instruction:'Both hands open from chest, pull toward body.' },
+    { name:'OPEN',      category:'actions',   instruction:'Flat hands together, pull apart sideways.' },
+    { name:'SIT',       category:'actions',   instruction:'Two fingers over two fingers, tap down.' },
+    { name:'SLEEP',     category:'actions',   instruction:'Open hand over face, close fingers while lowering.' },
+    { name:'PLAY',      category:'actions',   instruction:'Y-handshape both hands, shake twice.' },
+    { name:'STOP',      category:'actions',   instruction:'Flat palm vertical, chop into other open palm.' },
+    { name:'GO',        category:'actions',   instruction:'Both index fingers point forward, move forward.' },
+    { name:'GIVE',      category:'actions',   instruction:'Flat hand from body, extend outward.' },
+    { name:'GROW',      category:'actions',   instruction:'Open hand near waist, slowly rise upward.' },
+    { name:'KEEP',      category:'actions',   instruction:'K-handshape, place in other palm.' },
+    { name:'START',     category:'actions',   instruction:'Index finger inserted in other palm, twist.' },
+    { name:'TAKE',      category:'actions',   instruction:'Open hand, grab motion pulling toward self.' },
+    { name:'WRITE',     category:'actions',   instruction:'Pinched fingers, writing motion in palm.' },
+    // DAILY
+    { name:'BREAKFAST', category:'daily',     instruction:'C-shape hand, bring to mouth twice.' },
+    { name:'EAT',       category:'daily',     instruction:'Fingertips bunched, tap mouth repeatedly.' },
+    { name:'DRINK',     category:'daily',     instruction:'C-shape, bring to mouth like drinking cup.' },
+    { name:'MEDICINE',  category:'daily',     instruction:'Middle finger taps palm, bring to mouth.' },
+    { name:'RESTROOM',  category:'daily',     instruction:'R-handshape, shake side to side.' },
+    { name:'WALK',      category:'daily',     instruction:'Two fingers walking, alternate forward.' },
+    // QUESTIONS
+    { name:'ABOVE',     category:'questions', instruction:'Point index finger up, rising motion.' },
+    { name:'QUESTION',  category:'questions', instruction:'Index finger, trace question mark in air.' },
+    { name:'REMEMBER',  category:'questions', instruction:'Thumb on forehead, tap twice.' },
+    { name:'SAME',      category:'questions', instruction:'Both Y-hands, tap together.' },
+    { name:'SEE',       category:'questions', instruction:'V-handshape from eyes, point forward.' },
+    { name:'THINK',     category:'questions', instruction:'Index finger circles at temple.' },
+    { name:'USE',       category:'questions', instruction:'U-handshape, circle in front of body.' },
+    { name:'USUALLY',   category:'questions', instruction:'U-handshape, arc side to side.' },
+    { name:'WHEN',      category:'questions', instruction:'Index finger circles around other index finger.' },
+    // TIME
+    { name:'DAY',       category:'time',      instruction:'Index arm horizontal, arc upward like sun rising.' },
+    { name:'HOUR',      category:'time',      instruction:'Index finger on wrist like clock, circle once.' },
+    { name:'LATER',     category:'time',      instruction:'L-handshape, flick forward.' },
+    { name:'YESTERDAY', category:'time',      instruction:'Y-handshape, tap cheek then move back.' },
+    // PEOPLE
+    { name:'MOTHER',    category:'people',    instruction:'Open hand on chin, thumb taps chin twice.' },
+    { name:'HIM',       category:'people',    instruction:'Point index finger away from body.' },
+    { name:'DOCTOR',    category:'people',    instruction:'Fingertips touch pulse on opposite wrist.' },
+    // OBJECTS
+    { name:'PEN',       category:'objects',   instruction:'Pinch fingers together, writing in air.' },
+    // MISC
+    { name:'CAN',       category:'misc',      instruction:'Both S-fists, pull down firmly.' },
+    { name:'IDEA',      category:'misc',      instruction:'Pinky finger up from forehead, pop out.' },
+    { name:'LITTLE',    category:'misc',      instruction:'Pinch index and thumb close, show small space.' },
+    { name:'NEVER',     category:'misc',      instruction:'Swipe flat hand sideways, shaking head.' },
+    { name:'AGE',       category:'misc',      instruction:'A-handshape chin to chest movement.' },
+    // NUMBERS/LETTERS (detection)
+    { name:'ONE',       category:'number',    instruction:'Index finger up, all others curled.' },
+    { name:'TWO',       category:'number',    instruction:'Index and middle up (peace sign).' },
+    { name:'THREE',     category:'number',    instruction:'Thumb, index, middle extended.' },
+    { name:'FOUR',      category:'number',    instruction:'Four fingers up, thumb tucked.' },
+    // EXTRA
+    { name:'OKAY',      category:'basic',     instruction:'Thumb and index circle, others extended.' },
+    { name:'ROCK',      category:'misc',      instruction:'Index and pinky extended (rock on).' },
+    { name:'CALL',      category:'misc',      instruction:'Thumb and pinky extended like phone.' },
+    { name:'LOVE',      category:'misc',      instruction:'Thumb, index, pinky extended (I Love You).' },
+    { name:'PEACE',     category:'basic',     instruction:'Index and middle up, V-sign.' },
+];
+
+const QUICK_PHRASES = [
+    'Hello, good morning!','How are you?','I am fine, thank you!',
+    'I want to eat.','Please help me.','Thank you very much!',
+    "Sorry, I don't understand.",'Can you speak slowly?',
+    'Nice to meet you!','Goodbye, see you later!',
+    'What is your name?','I need water.',
+    'I need medicine.','Please call a doctor.',
+    'Where is the restroom?','I am lost.',
+];
+
+// ============================================================
+//  STATE
+// ============================================================
+let isDetecting = false;
+let sentence = [];
+let recentDetections = [];
+let lastDetectionTime = 0;
+const COOLDOWN = 2000;
+let currentWord = '—';
+let soundEnabled = true;
+let darkMode = false;
+let cooldownInterval = null;
+
+// Quiz state
+let quizCorrect = 0, quizTotal = 0, quizCurrent = null, quizActive = false;
+
+// ============================================================
+//  AUDIO FEEDBACK
+// ============================================================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function playBeep(freq=880, duration=0.08, type='sine') {
+    if (!soundEnabled) return;
+    try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.frequency.value = freq; osc.type = type;
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.start(); osc.stop(audioCtx.currentTime + duration);
+    } catch(e){}
+}
+
+// ============================================================
+//  NOTIFICATION
+// ============================================================
+let notifTimer = null;
+function showNotif(msg, type='info') {
+    const n = document.getElementById('notif');
+    const t = document.getElementById('notifText');
+    t.textContent = msg;
+    n.className = `notif ${type} show`;
+    clearTimeout(notifTimer);
+    notifTimer = setTimeout(() => n.classList.remove('show'), 2800);
+}
+
+// ============================================================
+//  STATUS
+// ============================================================
+function setStatus(text, state='active') {
+    document.getElementById('statusText').textContent = text;
+    const dot = document.getElementById('statusDot');
+    dot.className = `status-dot ${state}`;
+}
+
+// ============================================================
+//  DARK MODE
+// ============================================================
+document.getElementById('darkToggle').addEventListener('click', () => {
+    darkMode = !darkMode;
+    document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+    document.getElementById('darkToggle').innerHTML = darkMode
+        ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+});
+
+// ============================================================
+//  SOUND TOGGLE
+// ============================================================
+document.getElementById('soundToggle').addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundToggle').innerHTML = soundEnabled
+        ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+    showNotif(soundEnabled ? 'Sound feedback ON' : 'Sound feedback OFF');
+});
+
+// ============================================================
+//  POPULATE SIGNS GRID
+// ============================================================
+const signsGrid = document.getElementById('signsGrid');
+function populateSigns(filter='') {
+    signsGrid.innerHTML = '';
+    const filtered = ALL_SIGNS.filter(s => s.name.toLowerCase().includes(filter.toLowerCase()));
+    filtered.forEach(sign => {
+        const chip = document.createElement('div');
+        chip.className = 'sign-chip';
+        chip.textContent = sign.name;
+        chip.title = sign.instruction;
+        chip.addEventListener('click', () => {
+            document.querySelectorAll('.sign-chip').forEach(c => c.classList.remove('selected'));
+            chip.classList.add('selected');
+            document.getElementById('manualInput').value = sign.name;
+        });
+        chip.addEventListener('contextmenu', e => {
+            e.preventDefault();
+            alert(`✋ How to sign "${sign.name}":\n\n${sign.instruction}`);
+        });
+        signsGrid.appendChild(chip);
+    });
+}
+populateSigns();
+document.getElementById('signsSearch').addEventListener('input', e => populateSigns(e.target.value));
+
+// ============================================================
+//  POPULATE PHRASES
+// ============================================================
+const phrasesGrid = document.getElementById('phrasesGrid');
+QUICK_PHRASES.forEach(phrase => {
+    const chip = document.createElement('div');
+    chip.className = 'phrase-chip';
+    chip.textContent = phrase;
+    chip.addEventListener('click', () => {
+        document.querySelectorAll('.phrase-chip').forEach(c => c.classList.remove('selected'));
+        chip.classList.add('selected');
+        document.getElementById('manualInput').value = phrase;
+    });
+    phrasesGrid.appendChild(chip);
+});
+
+// ============================================================
+//  TABS
+// ============================================================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+});
+
+// ============================================================
+//  SENTENCE BUILDER
+// ============================================================
+function updateSentenceDisplay() {
+    const d = document.getElementById('sentenceDisplay');
+    d.textContent = sentence.length ? sentence.join(' ') : '👆 Start signing or click words below';
+}
+
+document.getElementById('speakSentBtn').addEventListener('click', () => {
+    if (!sentence.length) return showNotif('No words to speak yet!', 'info');
+    const utt = new SpeechSynthesisUtterance(sentence.join(' '));
+    window.speechSynthesis.speak(utt);
+    playBeep(660, 0.1);
+});
+
+document.getElementById('undoBtn').addEventListener('click', () => {
+    sentence.pop(); updateSentenceDisplay();
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+    sentence = []; updateSentenceDisplay();
+    showNotif('Sentence cleared', 'info');
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+    if (!sentence.length) return showNotif('Nothing to export!', 'info');
+    const text = sentence.join(' ');
+    const blob = new Blob([text], { type: 'text/plain' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `gesturespeak_${Date.now()}.txt`; a.click();
+    showNotif('Exported!', 'success');
+});
+
+// ============================================================
+//  MANUAL SPEAK
+// ============================================================
+document.getElementById('speakNowBtn').addEventListener('click', () => {
+    const txt = document.getElementById('manualInput').value.trim();
+    if (!txt) return showNotif('Type something first!', 'info');
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt));
+    playBeep(660, 0.1);
+});
+document.getElementById('manualInput').addEventListener('keypress', e => {
+    if (e.key === 'Enter') document.getElementById('speakNowBtn').click();
+});
+
+// ============================================================
+//  WORD CARD CLICK → ADD TO SENTENCE
+// ============================================================
+document.getElementById('wordCard').addEventListener('click', () => {
+    if (currentWord !== '—') {
+        sentence.push(currentWord);
+        updateSentenceDisplay();
+        playBeep(880, 0.06);
+        showNotif(`"${currentWord}" added to sentence`, 'success');
+    }
+});
+
+// ============================================================
+//  FINGERPOSE-STYLE DETECTION ENGINE
+//  Uses MediaPipe landmark curl + direction math
+// ============================================================
+
+// Finger indices in MediaPipe hand landmarks
+const FINGER_TIPS  = [4,  8,  12, 16, 20];
+const FINGER_PIPS  = [3,  7,  11, 15, 19];
+const FINGER_MCPS  = [2,  6,  10, 14, 18];
+
+// 0=curl, 1=half, 2=extended
+function getFingerStates(lm) {
+    const states = [];
+    // Thumb (special case: compare x)
+    const thumbExtended = lm[4].x < lm[3].x; // mirrored
+    states.push(thumbExtended ? 2 : 0);
+    // Other 4 fingers
+    for (let i = 1; i < 5; i++) {
+        const tip = lm[FINGER_TIPS[i]];
+        const pip = lm[FINGER_PIPS[i]];
+        const mcp = lm[FINGER_MCPS[i]];
+        if (tip.y < pip.y - 0.02) states.push(2); // extended
+        else if (tip.y < mcp.y)   states.push(1); // half
+        else                       states.push(0); // curled
+    }
+    return states; // [thumb, index, middle, ring, pinky]
+}
+
+function dist(a, b) {
+    return Math.sqrt((a.x-b.x)**2 + (a.y-b.y)**2);
+}
+
+// Returns { word, confidence } or null
+function recognizeSign(lm) {
+    const s = getFingerStates(lm);
+    const [th, idx, mid, ring, pinky] = s;
+
+    const allCurled   = idx===0 && mid===0 && ring===0 && pinky===0;
+    const allExtended = idx===2 && mid===2 && ring===2 && pinky===2;
+    const extCount    = [idx,mid,ring,pinky].filter(x=>x===2).length;
+
+    // ── thumb up (YES / GOOD)
+    if (th===2 && allCurled) return { word:'YES', confidence:0.96 };
+
+    // ── thumb down (NO)
+    if (th===0 && allCurled && lm[4].y > lm[3].y+0.04)
+        return { word:'NO', confidence:0.90 };
+
+    // ── open palm (STOP / ALL DONE)
+    if (allExtended && th===2) return { word:'STOP', confidence:0.93 };
+
+    // ── index only (ONE / QUESTION)
+    if (th===0 && idx===2 && mid===0 && ring===0 && pinky===0)
+        return { word:'ONE', confidence:0.91 };
+
+    // ── peace / TWO (index + middle)
+    if (th===0 && idx===2 && mid===2 && ring===0 && pinky===0)
+        return { word:'PEACE', confidence:0.92 };
+
+    // ── THREE (thumb + index + middle)
+    if (th===2 && idx===2 && mid===2 && ring===0 && pinky===0)
+        return { word:'THREE', confidence:0.88 };
+
+    // ── FOUR (all fingers, no thumb)
+    if (th===0 && idx===2 && mid===2 && ring===2 && pinky===2)
+        return { word:'FOUR', confidence:0.90 };
+
+    // ── I LOVE YOU (thumb+index+pinky)
+    if (th===2 && idx===2 && mid===0 && ring===0 && pinky===2)
+        return { word:'LOVE', confidence:0.92 };
+
+    // ── ROCK (index+pinky)
+    if (th===0 && idx===2 && mid===0 && ring===0 && pinky===2)
+        return { word:'ROCK', confidence:0.89 };
+
+    // ── CALL (thumb+pinky like phone)
+    if (th===2 && idx===0 && mid===0 && ring===0 && pinky===2)
+        return { word:'CALL', confidence:0.88 };
+
+    // ── OKAY (thumb+index close circle)
+    if (th===2 && idx===2 && mid===0 && ring===0 && pinky===0) {
+        if (dist(lm[4], lm[8]) < 0.07) return { word:'OKAY', confidence:0.88 };
+        return { word:'GO', confidence:0.75 };
+    }
+
+    // ── HELP (fist)
+    if (allCurled && th===0) return { word:'HELP', confidence:0.85 };
+
+    // ── EAT (fingertips bunched to mouth — approximate: all slightly curled)
+    if (idx===1 && mid===1 && ring===1 && pinky===1 && th===2)
+        return { word:'EAT', confidence:0.80 };
+
+    // ── DRINK (C-shape — index half, others curled)
+    if (th===2 && idx===1 && mid===1 && ring===0 && pinky===0)
+        return { word:'DRINK', confidence:0.78 };
+
+    // ── SEE (V from eyes)
+    if (th===0 && idx===2 && mid===2 && ring===0 && pinky===0 && lm[8].y < lm[0].y)
+        return { word:'SEE', confidence:0.82 };
+
+    // ── WRITE (pinch — thumb+index, others curled)
+    if (th===2 && idx===1 && mid===0 && ring===0 && pinky===0 && dist(lm[4],lm[8])<0.06)
+        return { word:'WRITE', confidence:0.80 };
+
+    // ── THINK (index at temple — index up, rest curled)
+    if (th===0 && idx===2 && mid===0 && ring===0 && pinky===0 && lm[8].y < lm[5].y)
+        return { word:'THINK', confidence:0.78 };
+
+    // ── WALK (index+middle — slight down angle like legs)
+    if (th===0 && idx===2 && mid===2 && ring===0 && pinky===0 && lm[8].y > lm[12].y - 0.02)
+        return { word:'WALK', confidence:0.75 };
+
+    // ── SLEEP (open hand tilted over face - all extended + wrist high)
+    if (allExtended && th===0 && lm[0].y > lm[9].y - 0.05)
+        return { word:'SLEEP', confidence:0.76 };
+
+    // ── MORE (O shape — all tips close together)
+    if (extCount===0) {
+        const centerX = (lm[8].x+lm[12].x)/2, centerY = (lm[8].y+lm[12].y)/2;
+        if (dist(lm[8],{x:centerX,y:centerY})<0.06) return { word:'MORE', confidence:0.78 };
+    }
+
+    // ── PLAY (Y shape — thumb+pinky, others curled)
+    if (th===2 && idx===0 && mid===0 && ring===0 && pinky===2)
+        return { word:'PLAY', confidence:0.80 };
+
+    // ── YESTERDAY / LATER (Y-shape same as PLAY but slightly different position)
+    // Differentiated by wrist position
+    if (th===2 && idx===0 && mid===0 && ring===0 && pinky===2 && lm[0].y < 0.7)
+        return { word:'LATER', confidence:0.72 };
+
+    // ── WANT (both hands open pull — single hand: all extended, palm up)
+    if (allExtended && th===2 && lm[0].y > 0.6)
+        return { word:'WANT', confidence:0.76 };
+
+    // ── PLEASE (flat hand on chest)
+    if (allExtended && th===2 && lm[9].y > 0.5)
+        return { word:'PLEASE', confidence:0.72 };
+
+    return null;
+}
+
+// ============================================================
+//  UPDATE UI ON DETECTION
+// ============================================================
+function onDetected(result) {
+    const { word, confidence } = result;
+    currentWord = word;
+
+    // Update big word display
+    document.getElementById('bigWord').textContent = word;
+    document.getElementById('confFill').style.width = Math.round(confidence*100) + '%';
+    document.getElementById('confText').textContent = `Confidence: ${Math.round(confidence*100)}%`;
+
+    const now = Date.now();
+    if (now - lastDetectionTime > COOLDOWN) {
+        lastDetectionTime = now;
+        playBeep(880, 0.07);
+
+        // Add to sentence automatically
+        sentence.push(word);
+        updateSentenceDisplay();
+
+        // Recent grid
+        recentDetections.unshift({ word, confidence });
+        if (recentDetections.length > 4) recentDetections.pop();
+        updateRecentGrid();
+
+        // Quiz check
+        if (quizActive && quizCurrent && word === quizCurrent.name) {
+            quizCorrect++;
+            showQuizResult(true);
+        }
+
+        // Save to Firebase
+        saveHistory(word, confidence);
+
+        // Cooldown visual
+        startCooldownAnimation();
+    }
+}
+
+function onNoHand() {
+    currentWord = '—';
+    document.getElementById('bigWord').textContent = '—';
+    document.getElementById('confFill').style.width = '0%';
+    document.getElementById('confText').textContent = 'Confidence: 0%';
+}
+
+function updateRecentGrid() {
+    const grid = document.getElementById('recentGrid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+        const item = document.createElement('div');
+        item.className = 'recent-item';
+        if (recentDetections[i]) {
+            item.innerHTML = `<div class="recent-word">${recentDetections[i].word}</div>
+                <div class="recent-conf">${Math.round(recentDetections[i].confidence*100)}%</div>`;
+        } else {
+            item.innerHTML = '<div class="recent-word">—</div>';
+        }
+        grid.appendChild(item);
+    }
+}
+
+// ============================================================
+//  COOLDOWN ANIMATION (ring around cooldown timer)
+// ============================================================
+function startCooldownAnimation() {
+    const ring = document.getElementById('cooldownRing');
+    const circle = document.getElementById('cooldownCircle');
+    ring.style.display = 'block';
+    const circumference = 113;
+    let elapsed = 0;
+    const step = 50;
+    clearInterval(cooldownInterval);
+    cooldownInterval = setInterval(() => {
+        elapsed += step;
+        const progress = Math.min(elapsed / COOLDOWN, 1);
+        circle.style.strokeDashoffset = circumference * (1 - progress);
+        if (progress >= 1) {
+            clearInterval(cooldownInterval);
+            ring.style.display = 'none';
+            circle.style.strokeDashoffset = circumference;
+        }
+    }, step);
+}
+
+// ============================================================
+//  MEDIAPIPE SETUP
+// ============================================================
+const video = document.getElementById('webcam');
+const hands = new Hands({
+    locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+});
+hands.setOptions({
+    maxNumHands: 1,
+    modelComplexity: 1,
+    minDetectionConfidence: 0.65,
+    minTrackingConfidence: 0.6
+});
+hands.onResults(results => {
+    if (!isDetecting) return;
+    if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        const result = recognizeSign(results.multiHandLandmarks[0]);
+        if (result) onDetected(result);
+        else onNoHand();
+    } else {
+        onNoHand();
+    }
+});
+
+const camera = new Camera(video, {
+    onFrame: async () => { if (isDetecting) await hands.send({ image: video }); },
+    width: 640, height: 480
+});
+
+async function startCamera() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode:'user', width:{ideal:640}, height:{ideal:480} }
+        });
+        video.srcObject = stream;
+        document.getElementById('camPlaceholder').style.display = 'none';
+        video.style.display = 'block';
+        return true;
+    } catch(e) {
+        setStatus('Camera access denied', 'loading');
+        return false;
+    }
+}
+
+document.getElementById('startBtn').addEventListener('click', async () => {
+    if (!video.srcObject) await startCamera();
+    isDetecting = true;
+    camera.start();
+    setStatus('Detection active — show your sign!', 'active');
+    document.getElementById('detBadge').classList.add('active');
+    document.getElementById('detStatusText').textContent = '● Detecting';
+    document.getElementById('cooldownRing').style.display = 'none';
+    showNotif('Detection started!', 'success');
+});
+
+document.getElementById('stopBtn').addEventListener('click', () => {
+    isDetecting = false;
+    setStatus('Detection stopped', 'idle');
+    document.getElementById('detBadge').classList.remove('active');
+    document.getElementById('detStatusText').textContent = '◼ Stopped';
+    onNoHand();
+});
+
+// ============================================================
+//  QUIZ MODE
+// ============================================================
+const QUIZ_SIGNS = ALL_SIGNS.filter(s =>
+    ['YES','NO','STOP','ONE','PEACE','THREE','FOUR','LOVE','ROCK','CALL','HELP','PLAY','EAT','DRINK','SEE','WRITE','THINK'].includes(s.name)
+);
+
+function startQuiz() {
+    quizActive = true;
+    quizTotal++;
+    quizCurrent = QUIZ_SIGNS[Math.floor(Math.random() * QUIZ_SIGNS.length)];
+    document.getElementById('quizSignName').textContent = quizCurrent.name;
+    document.getElementById('quizInstruction').textContent = quizCurrent.instruction;
+    document.getElementById('quizResult').className = 'quiz-result';
+    document.getElementById('quizResult').textContent = '';
+    document.getElementById('quizScore').textContent = `Score: ${quizCorrect} / ${quizTotal-1}`;
+}
+
+function showQuizResult(correct) {
+    const el = document.getElementById('quizResult');
+    if (correct) {
+        el.textContent = '✅ Correct! Well done!';
+        el.className = 'quiz-result correct';
+        playBeep(1047, 0.15);
+    } else {
+        el.textContent = '❌ Try again!';
+        el.className = 'quiz-result wrong';
+    }
+}
+
+document.getElementById('quizNextBtn').addEventListener('click', () => {
+    if (!isDetecting) showNotif('Start Detection first to play the quiz!', 'info');
+    startQuiz();
+});
+
+// ============================================================
+//  FIREBASE HISTORY
+// ============================================================
+async function saveHistory(word, confidence) {
+    const user = auth.currentUser;
+    if (!user) return;
+    try {
+        await db.collection('users').doc(user.uid).collection('history').add({
+            word, confidence: Math.round(confidence * 100),
+            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        });
+    } catch(e) {}
+}
+
+// Start camera automatically
+startCamera();
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - GestureSpeak</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #F8FAFF;
+            --bg-surface: #FFFFFF;
+            --primary: #2B7DE9;
+            --primary-light: #E8F0FE;
+            --text-primary: #1A2B3C;
+            --text-secondary: #5E6F7D;
+            --border: #E2E8F0;
+            --shadow: 0 4px 12px rgba(0,0,0,0.05);
+            --border-radius: 24px;
+            --transition: all 0.3s ease;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:var(--bg-primary); color:var(--text-primary); font-family:'Inter',sans-serif; }
+        .container { max-width:1200px; margin:0 auto; padding:20px; }
+        .header {
+            display:flex; justify-content:space-between; align-items:center;
+            padding:16px 0; border-bottom:1px solid var(--border);
+        }
+        .logo { display:flex; align-items:center; gap:12px; }
+        .logo i { font-size:32px; color:var(--primary); background:var(--primary-light); padding:8px; border-radius:12px; }
+        .logo h1 { font-size:24px; font-weight:700; color:var(--text-primary); }
+        .nav-menu { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+        .nav-menu a, #logoutBtn {
+            color:var(--text-secondary); text-decoration:none; padding:10px 18px;
+            border-radius:30px; font-weight:500; transition:var(--transition);
+            display:flex; align-items:center; gap:8px; cursor:pointer; border:none;
+            background:none; font-size:16px;
+        }
+        .nav-menu a:hover, #logoutBtn:hover { background:var(--primary-light); color:var(--primary); }
+        .nav-menu a.active { background:var(--primary); color:white; }
+        #logoutBtn { color:#E74C3C; }
+        #logoutBtn:hover { background:#fee9e7; }
+
+        .hero {
+            background:var(--bg-surface); border-radius:var(--border-radius);
+            padding:60px 40px; margin-bottom:40px; text-align:center;
+            border:1px solid var(--border); box-shadow:var(--shadow);
+        }
+        .hero h1 { font-size:42px; margin-bottom:20px; color:var(--text-primary); }
+        .hero h1 span { color:var(--primary); }
+        .hero p { font-size:18px; color:var(--text-secondary); max-width:700px; margin:0 auto; line-height:1.8; }
+
+        .mission {
+            background:var(--primary-light); border-radius:var(--border-radius);
+            padding:40px; margin-bottom:40px; text-align:center;
+            border:1px solid var(--border);
+        }
+        .mission h2 { font-size:28px; margin-bottom:16px; color:var(--primary-dark); }
+        .mission p { font-size:16px; color:var(--text-primary); max-width:800px; margin:0 auto; }
+
+        .features {
+            display:grid; grid-template-columns:repeat(2,1fr); gap:24px; margin-bottom:40px;
+        }
+        .feature-card {
+            background:var(--bg-surface); border-radius:var(--border-radius);
+            padding:32px; text-align:center; border:1px solid var(--border);
+            box-shadow:var(--shadow); transition:var(--transition);
+        }
+        .feature-card:hover { transform:translateY(-4px); border-color:var(--primary); }
+        .feature-card i {
+            font-size:40px; color:var(--primary); background:var(--primary-light);
+            padding:16px; border-radius:50%; margin-bottom:20px;
+        }
+        .feature-card h3 { font-size:20px; margin-bottom:12px; color:var(--text-primary); }
+        .feature-card p { color:var(--text-secondary); }
+
+        .stats {
+            display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-bottom:40px;
+        }
+        .stat-card {
+            background:var(--bg-surface); border-radius:var(--border-radius-sm);
+            padding:24px; text-align:center; border:1px solid var(--border);
+        }
+        .stat-number { font-size:36px; font-weight:700; color:var(--primary); margin-bottom:4px; }
+        .stat-label { color:var(--text-secondary); font-size:14px; text-transform:uppercase; letter-spacing:1px; }
+
+        .how-it-works {
+            display:grid; grid-template-columns:repeat(4,1fr); gap:24px; margin:40px 0;
+        }
+        .step-card {
+            background:var(--bg-surface); border-radius:var(--border-radius);
+            padding:24px; text-align:center; border:1px solid var(--border);
+        }
+        .step-card i { font-size:32px; color:var(--primary); margin-bottom:12px; }
+
+        .faq { margin:40px 0; }
+        .faq h2 { text-align:center; font-size:28px; margin-bottom:24px; }
+        .faq-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+        .faq-item {
+            background:var(--bg-surface); border-radius:var(--border-radius-sm);
+            padding:20px; border:1px solid var(--border); cursor:pointer;
+            transition:var(--transition);
+        }
+        .faq-item:hover { border-color:var(--primary); }
+        .faq-question { display:flex; justify-content:space-between; align-items:center; }
+        .faq-question h4 { color:var(--text-primary); }
+        .faq-question i { color:var(--primary); transition:var(--transition); }
+        .faq-answer { margin-top:16px; color:var(--text-secondary); display:none; }
+        .faq-item.active .faq-answer { display:block; }
+        .faq-item.active .faq-question i { transform:rotate(180deg); }
+
+        @media (max-width:768px) {
+            .features, .stats, .how-it-works, .faq-grid { grid-template-columns:1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo"><i class="fas fa-hands"></i><h1>GestureSpeak</h1></div>
+            <nav class="nav-menu">
+                <a href="index.html"><i class="fas fa-home"></i><span> Home</span></a>
+                <a href="guide.html"><i class="fas fa-book"></i><span> Guide</span></a>
+                <a href="about.html" class="active"><i class="fas fa-info-circle"></i><span> About</span></a>
+                <a href="profile.html"><i class="fas fa-user"></i><span> Profile</span></a>
+                <button id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span> Logout</span></button>
+            </nav>
+        </header>
+
+        <div class="hero"><h1>About <span>GestureSpeak</span></h1><p>Bridging the communication gap between sign language and spoken language through machine learning.</p></div>
+        <div class="mission"><h2>Our Mission</h2><p>We believe communication is a fundamental right. GestureSpeak helps deaf and hard-of-hearing individuals communicate easily with those who don't know sign language.</p></div>
+
+        <div class="features">
+            <div class="feature-card"><i class="fas fa-bolt"></i><h3>Real-Time Translation</h3><p>Instant gesture recognition with 30+ frames per second.</p></div>
+            <div class="feature-card"><i class="fas fa-volume-up"></i><h3>Text-to-Speech</h3><p>Converts signs into spoken words with one click.</p></div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card"><div class="stat-number">58+</div><div class="stat-label">Supported Signs</div></div>
+            <div class="stat-card"><div class="stat-number">30+</div><div class="stat-label">Frames Per Second</div></div>
+            <div class="stat-card"><div class="stat-number">100%</div><div class="stat-label">Free to Use</div></div>
+        </div>
+
+        <h2 style="text-align:center; margin:40px 0 20px;">How It Works</h2>
+        <div class="how-it-works">
+            <div class="step-card"><i class="fas fa-hand-peace"></i><h4>1. Show Sign</h4><p>Make a hand gesture in front of your camera</p></div>
+            <div class="step-card"><i class="fas fa-camera"></i><h4>2. Detection</h4><p>Model recognizes the sign in real-time</p></div>
+            <div class="step-card"><i class="fas fa-mouse-pointer"></i><h4>3. Click SPEAK</h4><p>Press the SPEAK button to convert to speech</p></div>
+            <div class="step-card"><i class="fas fa-ear-listen"></i><h4>4. Hear Word</h4><p>The translated word is spoken aloud</p></div>
+        </div>
+
+        <div class="faq">
+            <h2>Frequently Asked Questions</h2>
+            <div class="faq-grid">
+                <div class="faq-item" onclick="this.classList.toggle('active')">
+                    <div class="faq-question"><h4>How many signs does it support?</h4><i class="fas fa-chevron-down"></i></div>
+                    <div class="faq-answer">Currently supports 58 signs, with 17 highly reliable for real-time detection.</div>
+                </div>
+                <div class="faq-item" onclick="this.classList.toggle('active')">
+                    <div class="faq-question"><h4>Do I need internet?</h4><i class="fas fa-chevron-down"></i></div>
+                    <div class="faq-answer">Basic detection works offline; history saving requires internet.</div>
+                </div>
+                <div class="faq-item" onclick="this.classList.toggle('active')">
+                    <div class="faq-question"><h4>Is my data private?</h4><i class="fas fa-chevron-down"></i></div>
+                    <div class="faq-answer">Yes, all data is stored securely in Firebase with your account.</div>
+                </div>
+                <div class="faq-item" onclick="this.classList.toggle('active')">
+                    <div class="faq-question"><h4>Can I add new signs?</h4><i class="fas fa-chevron-down"></i></div>
+                    <div class="faq-answer">Future versions will include sign learning capability.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyB1T6I_cqJezCZf9Xf9IuDP96Tz86uTydg",
+            authDomain: "gesture-speaks.firebaseapp.com",
+            projectId: "gesture-speaks",
+            storageBucket: "gesture-speaks.firebasestorage.app",
+            messagingSenderId: "658011210009",
+            appId: "1:658011210009:web:affc24db27dfd18fbf8588"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        auth.onAuthStateChanged(user => { if (!user) window.location.href = 'login.html'; });
+        document.getElementById('logoutBtn').addEventListener('click', () => auth.signOut().then(() => window.location.href = 'login.html'));
+    </script>
+</body>
+</html>

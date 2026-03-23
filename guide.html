@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gesture Guide – GestureSpeak</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F5FC;--surface:#fff;--surface2:#F7F9FF;
+  --primary:#2563EB;--primary-light:#DBEAFE;
+  --green:#16A34A;--green-light:#DCFCE7;
+  --orange:#D97706;--orange-light:#FEF3C7;
+  --purple:#7C3AED;--purple-light:#EDE9FE;
+  --red:#DC2626;--red-light:#FEE2E2;
+  --text:#0F172A;--text2:#475569;--text3:#94A3B8;
+  --border:#E2E8F0;
+  --sh:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(37,99,235,.07);
+  --sh-lg:0 8px 32px rgba(37,99,235,.14);
+  --r:16px;--r-sm:10px;
+}
+[data-theme=dark]{
+  --bg:#0C1322;--surface:#141E33;--surface2:#1A2540;
+  --primary:#4B93F5;--primary-light:#1E2D4A;
+  --text:#F1F5F9;--text2:#94A3B8;--text3:#475569;--border:#1E2D4A;
+  --sh:0 1px 3px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.3);
+  --sh-lg:0 8px 32px rgba(0,0,0,.5);
+  --green-light:#052e16;--orange-light:#1c1300;--purple-light:#2e1065;--red-light:#450a0a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;transition:background .3s,color .3s;}
+
+/* ── HEADER ── */
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:62px;position:sticky;top:0;z-index:100;box-shadow:var(--sh);}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.logo-ic{width:36px;height:36px;border-radius:9px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;}
+.logo-tx{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700;color:var(--text);}
+.logo-tx span{color:var(--primary);}
+.nav{display:flex;align-items:center;gap:2px;}
+.nav a,.nbtn{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:30px;font-size:13.5px;font-weight:500;color:var(--text2);text-decoration:none;transition:all .18s;border:none;background:none;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.nav a:hover{background:var(--primary-light);color:var(--primary);}
+.nav a.on{background:var(--primary);color:#fff;}
+.nbtn.out{color:var(--red);}
+.nbtn.out:hover{background:var(--red-light);}
+.icbtn{width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:15px;transition:all .18s;}
+.icbtn:hover{background:var(--primary-light);color:var(--primary);}
+
+/* ── PAGE ── */
+.page{max-width:1380px;margin:0 auto;padding:28px 22px;}
+.ph{margin-bottom:26px;}
+.ph h1{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;margin-bottom:5px;}
+.ph p{color:var(--text2);font-size:14.5px;}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+.sb{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:14px 16px;text-align:center;box-shadow:var(--sh);}
+.sn{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;}
+.sl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+
+/* ── LEGEND ── */
+.legend{display:flex;gap:18px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 18px;margin-bottom:20px;align-items:center;}
+.li{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--text2);}
+.ldot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+
+/* ── CONTROLS ── */
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;align-items:center;}
+.sbox{flex:1;min-width:200px;position:relative;}
+.sbox i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px;}
+.sinp{width:100%;padding:10px 14px 10px 38px;background:var(--surface);border:1px solid var(--border);border-radius:9px;font-size:14px;color:var(--text);outline:none;transition:all .18s;font-family:'DM Sans',sans-serif;}
+.sinp:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light);}
+.pills{display:flex;gap:7px;flex-wrap:wrap;}
+.pill{padding:7px 16px;background:var(--surface);border:1px solid var(--border);border-radius:30px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .18s;}
+.pill:hover{border-color:var(--primary);color:var(--primary);}
+.pill.on{background:var(--primary);color:#fff;border-color:var(--primary);}
+
+/* ── GRID ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;}
+
+/* ── CARD ── */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;cursor:pointer;
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+  box-shadow:var(--sh);display:flex;flex-direction:column;
+}
+.card:hover{transform:translateY(-3px);box-shadow:var(--sh-lg);border-color:var(--primary);}
+
+/* colour strip at top — the only visual indicator */
+.card-strip{height:5px;width:100%;flex-shrink:0;}
+.det-static  .card-strip{background:var(--green);}
+.det-motion  .card-strip{background:var(--orange);}
+.det-twohand .card-strip{background:var(--primary);}
+.det-complex .card-strip{background:var(--purple);}
+
+.card-body{padding:18px 16px 16px;flex:1;display:flex;flex-direction:column;gap:6px;}
+
+/* big sign name — the hero of the card */
+.card-word{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:22px;font-weight:700;line-height:1.1;
+  letter-spacing:-.3px;
+}
+.card-cat{
+  font-size:10.5px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.7px;color:var(--text3);
+}
+
+/* det badge */
+.card-det{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:600;
+  padding:4px 9px;border-radius:20px;
+  margin-top:2px;width:fit-content;
+}
+.det-static  .card-det{background:var(--green-light);color:var(--green);}
+.det-motion  .card-det{background:var(--orange-light);color:var(--orange);}
+.det-twohand .card-det{background:var(--primary-light);color:var(--primary);}
+.det-complex .card-det{background:var(--purple-light);color:var(--purple);}
+
+.card-hint{
+  font-size:12.5px;color:var(--text2);line-height:1.5;margin-top:4px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-style:italic;
+}
+
+/* ── MODAL ── */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);z-index:500;align-items:center;justify-content:center;padding:20px;}
+.modal.open{display:flex;}
+.mbox{background:var(--surface);border-radius:22px;width:100%;max-width:490px;max-height:92vh;overflow-y:auto;border:1px solid var(--border);box-shadow:var(--sh-lg);animation:mIn .2s cubic-bezier(.4,0,.2,1);}
+@keyframes mIn{from{transform:scale(.94) translateY(10px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+
+/* modal top banner */
+.m-banner{
+  padding:28px 24px 22px;
+  border-radius:22px 22px 0 0;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+.det-static  .m-banner{background:linear-gradient(135deg,var(--green-light),#bbf7d0);}
+.det-motion  .m-banner{background:linear-gradient(135deg,var(--orange-light),#fde68a);}
+.det-twohand .m-banner{background:linear-gradient(135deg,var(--primary-light),#bfdbfe);}
+.det-complex .m-banner{background:linear-gradient(135deg,var(--purple-light),#ddd6fe);}
+[data-theme=dark] .det-static  .m-banner{background:linear-gradient(135deg,#052e16,#065f46);}
+[data-theme=dark] .det-motion  .m-banner{background:linear-gradient(135deg,#1c1300,#3d2000);}
+[data-theme=dark] .det-twohand .m-banner{background:linear-gradient(135deg,#1e2d4a,#1e3a5f);}
+[data-theme=dark] .det-complex .m-banner{background:linear-gradient(135deg,#2e1065,#3b0764);}
+
+.m-banner-word{font-family:'Space Grotesk',sans-serif;font-size:36px;font-weight:700;line-height:1;margin-bottom:8px;}
+.m-banner-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.m-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:11.5px;font-weight:700;}
+.det-static  .m-badge{background:var(--green);color:#fff;}
+.det-motion  .m-badge{background:var(--orange);color:#fff;}
+.det-twohand .m-badge{background:var(--primary);color:#fff;}
+.det-complex .m-badge{background:var(--purple);color:#fff;}
+.m-cat-badge{background:rgba(0,0,0,.09);color:var(--text2);display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:11.5px;font-weight:600;}
+[data-theme=dark] .m-cat-badge{background:rgba(255,255,255,.1);color:var(--text2);}
+.m-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:8px;background:rgba(0,0,0,.1);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text);transition:all .18s;}
+[data-theme=dark] .m-close{background:rgba(255,255,255,.1);}
+.m-close:hover{background:var(--red-light);color:var(--red);}
+
+.m-body{padding:22px 24px 24px;}
+
+.ibox{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:15px;margin-bottom:16px;}
+.ibox h4{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);margin-bottom:7px;display:flex;align-items:center;gap:6px;}
+.ibox p{font-size:14px;color:var(--text);line-height:1.75;}
+
+.steps{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:20px;}
+.steps li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--text2);line-height:1.55;}
+.stepn{width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;}
+
+.macts{display:flex;gap:9px;}
+.mbtn{flex:1;padding:12px;border:none;border-radius:11px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .18s;font-family:'DM Sans',sans-serif;}
+.mbtn.pri{background:var(--primary);color:#fff;}
+.mbtn.pri:hover{filter:brightness(1.08);}
+.mbtn.sec{background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
+.mbtn.sec:hover{background:var(--border);}
+
+.empty{text-align:center;padding:64px 20px;color:var(--text3);}
+.empty i{font-size:44px;margin-bottom:14px;display:block;opacity:.3;}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+@media(max-width:760px){
+  .nav a span,.nbtn span{display:none;}
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <a class="logo" href="index.html">
+    <div class="logo-ic"><i class="fas fa-hands"></i></div>
+    <span class="logo-tx">Gesture<span>Speak</span></span>
+  </a>
+  <nav class="nav">
+    <a href="index.html"><i class="fas fa-home"></i><span>Home</span></a>
+    <a href="guide.html" class="on"><i class="fas fa-book"></i><span>Guide</span></a>
+    <a href="about.html"><i class="fas fa-info-circle"></i><span>About</span></a>
+    <a href="profile.html"><i class="fas fa-user"></i><span>Profile</span></a>
+    <button class="nbtn out" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>Logout</span></button>
+  </nav>
+  <div class="icbtn" id="darkBtn"><i class="fas fa-moon"></i></div>
+</header>
+
+<div class="page">
+  <div class="ph">
+    <h1>Gesture Guide</h1>
+    <p>All 58 ASL signs with step-by-step instructions. Click any card to learn how to sign it.</p>
+  </div>
+
+  <div class="stats">
+    <div class="sb"><div class="sn" style="color:var(--green)" id="sA">0</div><div class="sl">Auto-detectable</div></div>
+    <div class="sb"><div class="sn" style="color:var(--orange)" id="sM">0</div><div class="sl">Motion signs</div></div>
+    <div class="sb"><div class="sn" style="color:var(--primary)" id="sT">0</div><div class="sl">Two-hand signs</div></div>
+    <div class="sb"><div class="sn" style="color:var(--purple)" id="sTot">0</div><div class="sl">Total signs</div></div>
+  </div>
+
+  <div class="legend">
+    <div class="li"><div class="ldot" style="background:var(--green)"></div>Green — camera auto-detects</div>
+    <div class="li"><div class="ldot" style="background:var(--orange)"></div>Orange — requires movement</div>
+    <div class="li"><div class="ldot" style="background:var(--primary)"></div>Blue — two hands needed</div>
+    <div class="li"><div class="ldot" style="background:var(--purple)"></div>Purple — complex sign</div>
+  </div>
+
+  <div class="ctrl">
+    <div class="sbox"><i class="fas fa-search"></i><input class="sinp" id="search" placeholder="Search signs…"></div>
+    <div class="pills" id="pills">
+      <div class="pill on" data-cat="all">All</div>
+      <div class="pill" data-cat="basic">Basic</div>
+      <div class="pill" data-cat="feelings">Feelings</div>
+      <div class="pill" data-cat="actions">Actions</div>
+      <div class="pill" data-cat="daily">Daily</div>
+      <div class="pill" data-cat="questions">Questions</div>
+      <div class="pill" data-cat="time">Time</div>
+      <div class="pill" data-cat="people">People</div>
+      <div class="pill" data-cat="number">Numbers</div>
+      <div class="pill" data-cat="misc">Misc</div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">
+    <i class="fas fa-search"></i>
+    <p>No signs found for "<span id="eq"></span>"</p>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="mbox" id="mbox">
+    <div class="m-banner" id="mbanner">
+      <div class="m-banner-word" id="mword"></div>
+      <div class="m-banner-row">
+        <div class="m-badge" id="mbadge"></div>
+        <div class="m-cat-badge" id="mcatbadge"></div>
+      </div>
+      <button class="m-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="m-body">
+      <div class="ibox"><h4><i class="fas fa-hand-point-right"></i>How to sign</h4><p id="minstr"></p></div>
+      <ul class="steps" id="msteps"></ul>
+      <div class="macts">
+        <button class="mbtn pri" id="mspeak"><i class="fas fa-volume-up"></i>Hear Word</button>
+        <button class="mbtn sec" onclick="closeModal()"><i class="fas fa-times"></i>Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyB1T6I_cqJezCZf9Xf9IuDP96Tz86uTydg",authDomain:"gesture-speaks.firebaseapp.com",projectId:"gesture-speaks",storageBucket:"gesture-speaks.firebasestorage.app",messagingSenderId:"658011210009",appId:"1:658011210009:web:affc24db27dfd18fbf8588"});
+firebase.auth().onAuthStateChanged(u=>{if(!u)location.href='login.html';});
+document.getElementById('logoutBtn').onclick=()=>firebase.auth().signOut().then(()=>location.href='login.html');
+let dark=false;
+document.getElementById('darkBtn').onclick=()=>{
+  dark=!dark;
+  document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+  document.getElementById('darkBtn').innerHTML=dark?'<i class="fas fa-sun"></i>':'<i class="fas fa-moon"></i>';
+};
+
+const SIGNS=[
+  {name:'YES',cat:'basic',det:'static',short:'Fist nod',instr:'Make a tight fist (S-hand). Bob your wrist up and down like a nodding head.',steps:['Make a firm fist, thumb resting on the side','Keep arm at chest level','Bend at the wrist only — not the elbow','Bob up and down twice clearly']},
+  {name:'NO',cat:'basic',det:'static',short:'Fingers snap to thumb',instr:'Extend index and middle fingers. Snap them down onto your extended thumb twice — like scissors.',steps:['Extend your index and middle fingers','Extend your thumb sideways','Snap index+middle down to touch thumb','Repeat twice — a quick snap']},
+  {name:'PLEASE',cat:'basic',det:'motion',short:'Flat hand circles chest',instr:'Flat open hand on your chest. Rub in a slow clockwise circle.',steps:['Open hand flat, fingers together','Place palm on your chest','Move in a smooth clockwise circle','Repeat 2 times with a polite expression']},
+  {name:'THANK YOU',cat:'basic',det:'motion',short:'Chin forward',instr:'Flat hand touches chin then moves forward and down — like offering thanks outward.',steps:['Open hand flat near your chin','Move hand forward and slightly downward','End with palm facing up, away from you','Smile as you do it']},
+  {name:'SORRY',cat:'basic',det:'motion',short:'Fist circles over heart',instr:'Make a fist and place it on your heart. Rub in slow circles.',steps:['Form a tight fist (A-handshape)','Place knuckles on chest over heart','Rub gently in circles 2–3 times','Show a remorseful expression']},
+  {name:'HELP',cat:'basic',det:'twohand',short:'Fist on palm, lift up',instr:'Dominant fist rests on non-dominant open palm. Lift both upward together.',steps:['Non-dominant: flat hand, palm facing up','Dominant: firm fist on top of it','Lift both hands upward together','Like lifting something up for someone']},
+  {name:'MORE',cat:'basic',det:'twohand',short:'O-tips tap together',instr:'Both hands form flat-O shapes. Tap both sets of fingertips together.',steps:['Each hand: all fingertips pinch the thumb (flat-O)','Hold both hands in front of chest','Tap the O-tips of both hands together','Repeat 1–2 times']},
+  {name:'ALL DONE',cat:'basic',det:'twohand',short:'Palms flip outward',instr:'Both hands open, palms toward you. Quickly flip both outward and down.',steps:['Both open hands in front, palms facing you','Quickly flip both wrists outward','Fingers point down at the end','One firm "done!" motion']},
+  {name:'OKAY',cat:'basic',det:'static',short:'O-circle, fingers up',instr:'Touch index fingertip to thumb forming a circle. Other three fingers point up.',steps:['Bring index fingertip to thumb tip — clear circle','Extend middle, ring, and pinky upward','Hold this shape steady','Keep still for the camera to detect']},
+  {name:'PEACE',cat:'basic',det:'static',short:'V-shape palm out',instr:'Extend index and middle fingers in a V-shape with palm facing outward.',steps:['Extend index and middle fingers','Curl ring, pinky, and thumb in','Face palm outward toward the camera','Clear V-shape — also means TWO']},
+  {name:'BAD',cat:'feelings',det:'motion',short:'Flick down from chin',instr:'Open hand at chin. Flick fingers outward and downward — throwing something bad away.',steps:['Open hand near your mouth or chin','Fingertips pointing toward your face','Flick hand outward and downward firmly','One quick decisive motion']},
+  {name:'CRY',cat:'feelings',det:'motion',short:'Trace tears down cheeks',instr:'Both index fingers below eyes. Trace slowly down your cheeks like falling tears.',steps:['Point both index fingers below each eye','Slowly drag them down your cheeks','Trace the path tears would fall','Can repeat for greater emotion']},
+  {name:'FEEL',cat:'feelings',det:'motion',short:'Middle finger brushes up chest',instr:'Middle finger touches chest then brushes upward — feelings rising from within.',steps:['Extend middle finger, others loose','Touch tip to center of chest','Brush upward slightly','Shows emotions rising from inside']},
+  {name:'FORGET',cat:'feelings',det:'motion',short:'Swipe hand across forehead',instr:'Open hand at forehead. Swipe sideways and close into a fist — erasing the thought.',steps:['Open hand flat at your forehead','Slide hand sideways across forehead','Close fingers into a fist as you slide','Like wiping a memory clean']},
+  {name:'HURT',cat:'feelings',det:'static',short:'Both index fingers twist',instr:'Both index fingers point at each other. Twist them in opposite directions near the painful area.',steps:['Point both index fingers toward each other','Bring tips close — not quite touching','Twist each in opposite direction','Perform near the area that hurts']},
+  {name:'OLD',cat:'feelings',det:'motion',short:'C-shape pulls down from chin',instr:'C-shape near chin. Pull downward — like stroking a long beard.',steps:['Form a C-shape near your chin','Pull hand downward and forward','Close hand slightly as you pull','Like an elder stroking a long beard']},
+  {name:'PROMISE',cat:'feelings',det:'motion',short:'Pinky: lips to heart',instr:'Extend pinky only. Touch lips, then bring to heart — a sincere promise.',steps:['Extend only your pinky finger','Touch pinky to your lips','Move hand down and touch your heart','Use a sincere facial expression']},
+  {name:'VERY',cat:'feelings',det:'twohand',short:'Both claws pull apart',instr:'Both hands in V or claw shape, fingertips close. Pull them apart decisively.',steps:['Both hands: V or claw shape','Fingertips facing each other close together','Pull both hands apart quickly','Emphasize with your expression']},
+  {name:'FIND',cat:'actions',det:'static',short:'F-shape small arc down',instr:'F-handshape (index+thumb circle, others extended). Small downward arc — like picking something out.',steps:['Touch index fingertip to thumb tip (F-shape)','Keep other three fingers extended','Move hand in a small downward arc','Like picking something up from below']},
+  {name:'WANT',cat:'actions',det:'twohand',short:'Claws pull toward body',instr:'Both hands claw-shaped, palms up. Pull both toward your body.',steps:['Bend all fingers like claws on both hands','Palms facing upward','Hold in front of chest','Pull both hands toward your body']},
+  {name:'OPEN',cat:'actions',det:'twohand',short:'Hands open like a book',instr:'Both flat hands side-by-side. Rotate outward — like opening a book.',steps:['Both flat hands together side-by-side','Wrists touching, thumbs pointing up','Rotate both hands outward','Like opening a book']},
+  {name:'SIT',cat:'actions',det:'twohand',short:'Fingers rest on fingers, tap',instr:'Index+middle of dominant hand rest on top of other hand\'s index+middle. Tap down.',steps:['Both hands: index and middle extended','Dominant pair rests on top of base pair','Tap downward once','Like legs sitting on a chair']},
+  {name:'SLEEP',cat:'actions',det:'motion',short:'Hand closes over face',instr:'Open hand above face, palm down. Close fingers while lowering — like falling asleep.',steps:['Open hand above forehead, palm down','Move hand downward over your face','Close fingers as hand descends','Eyes close as hand comes down']},
+  {name:'PLAY',cat:'actions',det:'twohand',short:'Both Y-hands shake loosely',instr:'Both hands in Y-shape (thumb+pinky extended). Shake loosely side to side.',steps:['Both hands: thumb and pinky extended','Curl middle three fingers in (Y-shape)','Hold both in front of body','Shake wrists loosely — playful energy']},
+  {name:'STOP',cat:'actions',det:'static',short:'Open palm faces out',instr:'Flat open palm facing the viewer — a firm stop gesture.',steps:['All fingers extended and together','Palm firmly facing outward','Arm slightly extended toward camera','Hold with authority']},
+  {name:'GO',cat:'actions',det:'static',short:'Both index arc forward',instr:'Both index fingers point forward. Arc from pointing up to pointing forward.',steps:['Extend index finger on both hands','Start with both pointing upward','Arc and flip both to point forward','Move slightly forward — "let\'s go"']},
+  {name:'GIVE',cat:'actions',det:'motion',short:'Hand extends outward',instr:'Flat hand near body, palm up. Extend forward toward the receiver.',steps:['Flat hand in front of you, palm up','Slightly cupped as if holding something','Extend arm forward toward the other person','Open palm as you extend — offering']},
+  {name:'GROW',cat:'actions',det:'motion',short:'Bud rises through O-ring',instr:'Non-dominant hand forms an O-ring. Dominant bud pushes upward through it, fingers blooming open.',steps:['Non-dominant: fingers form an O-ring','Dominant: all fingertips bunched (bud)','Push bud upward through the O-ring','Fingers bloom open as it rises — like a plant']},
+  {name:'KEEP',cat:'actions',det:'twohand',short:'K-hand taps K-hand',instr:'K-handshape (index+middle up, thumb out) on both hands. Dominant K taps onto base K.',steps:['Both hands K-shape (index+mid extended, thumb out)','Dominant K on top of base K','Tap once or twice firmly','Like stacking things to keep in place']},
+  {name:'START',cat:'actions',det:'twohand',short:'Index twists between fingers',instr:'Non-dominant hand open flat. Dominant index inserts between fingers and twists like turning a key.',steps:['Non-dominant: flat open hand, palm up','Insert dominant index between ring+middle fingers','Twist like turning an ignition key','One firm rotation — "starting!"']},
+  {name:'TAKE',cat:'actions',det:'motion',short:'Grab and pull back',instr:'Open hand extended forward then quickly pull back while closing into a fist.',steps:['Reach open hand forward, palm down','Pull arm quickly back toward body','Close fingers into fist while pulling','Sharp, decisive grabbing motion']},
+  {name:'WRITE',cat:'actions',det:'twohand',short:'Pen writes on palm',instr:'Non-dominant hand flat (the paper). Dominant hand pinches like a pen and writes across it.',steps:['Non-dominant: flat palm facing up (the paper)','Dominant: pinch index+thumb together (pen grip)','Make small writing movements on the palm','Like actually signing your name']},
+  {name:'BREAKFAST',cat:'daily',det:'complex',short:'EAT + MORNING combined',instr:'Sign EAT (fingertips tap mouth) then MORNING (arm rises like the sun over the horizon).',steps:['Sign EAT: bunch fingertips, tap mouth twice','Non-dominant arm horizontal (the horizon)','Dominant arm rises over it like a sunrise','Combined = Breakfast']},
+  {name:'EAT',cat:'daily',det:'motion',short:'Fingertips tap mouth',instr:'Bunch all fingertips together (flat-O). Tap to your mouth 2–3 times.',steps:['All fingertips meet at thumb (flat-O)','Bring hand toward your mouth','Tap mouth 2–3 times','Like bringing food to eat']},
+  {name:'DRINK',cat:'daily',det:'motion',short:'C-shape tilts to mouth',instr:'Curve hand into a C-shape. Tilt wrist upward toward mouth — drinking from a cup.',steps:['Curve hand into C-shape','Thumb positioned near mouth','Tilt wrist upward toward your mouth','Like tipping a cup to drink']},
+  {name:'MEDICINE',cat:'daily',det:'motion',short:'Middle finger stirs in palm',instr:'Middle finger stirs in non-dominant palm, then bring to mouth.',steps:['Non-dominant: flat palm facing up','Place dominant middle finger on the palm','Stir in a small circle','Then bring hand toward your mouth']},
+  {name:'RESTROOM',cat:'daily',det:'motion',short:'R-shape shakes side to side',instr:'R-handshape (index+middle crossed). Shake quickly side to side.',steps:['Cross index and middle fingers (R-shape)','Curl other fingers in','Shake hand quickly side to side','2–3 clear shakes']},
+  {name:'WALK',cat:'daily',det:'twohand',short:'Alternating flat hands forward',instr:'Both flat hands, palms down, fingers forward. Alternate moving each forward — like walking legs.',steps:['Both hands flat, fingers pointing forward','Palms facing down','Alternate each hand moving forward','Left right left — a walking rhythm']},
+  {name:'ABOVE',cat:'questions',det:'motion',short:'Hand circles above base',instr:'Non-dominant flat hand (base). Dominant index circles above it — showing "above/over".',steps:['Non-dominant: flat hand, palm down (the base)','Dominant: index finger pointing upward','Circle dominant hand above the base','Shows "above / over something"']},
+  {name:'QUESTION',cat:'questions',det:'motion',short:'Trace ? in the air',instr:'Trace a question mark in the air with your index finger. End with a downward dot-jab.',steps:['Extend your index finger','Trace the curve of a ? in the air','End with a quick downward jab (the dot)','Raise your eyebrows — questioning face']},
+  {name:'REMEMBER',cat:'questions',det:'motion',short:'Thumb: forehead to thumb',instr:'A-shape thumb touches forehead then comes down to touch non-dominant A-shape thumb.',steps:['Both hands A-shape (fist, thumb extended)','Touch dominant thumb to your forehead','Bring it down toward non-dominant hand','Touch to non-dominant thumb — retrieving memory']},
+  {name:'SAME',cat:'questions',det:'twohand',short:'Both Y-hands tap sides',instr:'Both Y-shapes (thumb+pinky). Bring them together so the index-sides tap.',steps:['Both hands Y-shape (thumb + pinky extended)','Hold apart in front of body','Bring together so index sides tap','Shows sameness or equivalence']},
+  {name:'SEE',cat:'questions',det:'static',short:'V from eyes outward',instr:'V-handshape from your eyes pointing outward — directing your gaze forward.',steps:['Peace-sign (V) on dominant hand','Bring V to point from your eyes','Rotate to point fingers outward','Toward whatever you\'re looking at']},
+  {name:'THINK',cat:'questions',det:'motion',short:'Index circles at temple',instr:'Index finger touches your temple and makes small circles — thoughts turning.',steps:['Extend index finger, curl others','Touch index to side of forehead','Make small circles','Like stirring the thoughts in your mind']},
+  {name:'USE',cat:'questions',det:'motion',short:'U-shape circles forward',instr:'U-handshape (index+middle up). Circle it in front of your body.',steps:['Extend index and middle (U-shape)','Curl other fingers and thumb in','Circle the U in front of body','1–2 small circles']},
+  {name:'USUALLY',cat:'questions',det:'motion',short:'U-shape arcs side to side',instr:'U-handshape arcs slowly side to side — implying a regular/habitual action.',steps:['U-shape (index + middle extended)','Move slowly from one side to the other','A gentle side-to-side sweep','Implies "usually / regularly"']},
+  {name:'WHEN',cat:'questions',det:'motion',short:'Index circles index, tips meet',instr:'Both index fingers extended. Dominant circles around non-dominant until tips meet at top.',steps:['Both hands: index fingers extended upward','Non-dominant index is stationary (the clock)','Dominant index circles around it','Tips meet at top — like clock hands']},
+  {name:'DAY',cat:'time',det:'twohand',short:'Sun arcs across sky',instr:'Non-dominant arm horizontal (the horizon). Dominant index arcs across like the sun\'s path.',steps:['Non-dominant forearm horizontal across body','Dominant index at elbow, pointing upward','Arc dominant arm across the body','One sweeping sun-path motion']},
+  {name:'HOUR',cat:'time',det:'twohand',short:'Index traces clock circle',instr:'Non-dominant palm = clock face. Dominant index traces one full circle on it.',steps:['Non-dominant: palm facing you (the clock)','Dominant: index finger extended','Trace one full circle on the palm','One revolution = one hour']},
+  {name:'LATER',cat:'time',det:'motion',short:'L-shape tips forward',instr:'L-handshape held upright. Tip the L forward — pointing into the future.',steps:['L-shape with thumb and index finger','Hold it vertical near the side of head','Tilt the L forward away from you','Forward = into the future']},
+  {name:'YESTERDAY',cat:'time',det:'motion',short:'Y taps cheek, moves back',instr:'Y-shape (thumb+pinky) touches cheek then moves backward over your shoulder — into the past.',steps:['Thumb + pinky extended (Y-shape)','Touch thumb to cheek or jaw','Move backward over your shoulder','Pointing back into the past']},
+  {name:'MOTHER',cat:'people',det:'motion',short:'Thumb taps chin twice',instr:'Open hand with thumb tapping chin twice. Chin area = female in ASL.',steps:['Open hand, all fingers spread','Thumb near your chin','Tap thumb to chin twice','Warm smile!']},
+  {name:'HIM',cat:'people',det:'static',short:'Index points outward',instr:'Point index finger away from body to indicate a male person.',steps:['Extend index finger','Point outward to side or forward','Direction indicates who you mean','Can point directly at the person']},
+  {name:'DOCTOR',cat:'people',det:'motion',short:'Fingertips tap wrist pulse',instr:'Fingertips of dominant hand tap the pulse point on the non-dominant wrist.',steps:['Non-dominant: wrist up, relaxed','Dominant: M or D-shape (3 fingers together)','Tap fingertips on the wrist pulse point','Like checking someone\'s pulse']},
+  {name:'PEN',cat:'objects',det:'motion',short:'Pen writes on palm',instr:'Pinch index+thumb like a pen. Drag across non-dominant palm — like signing your name.',steps:['Pinch index and thumb together (pen grip)','Other fingers curled in','Drag across the opposite palm','Like actually signing your name']},
+  {name:'CAN',cat:'misc',det:'twohand',short:'Both fists pull down firmly',instr:'Both S-fists. Pull both downward firmly and decisively.',steps:['Both hands: full tight fist (S-shape)','Hold fists in front of body','Move both firmly downward','A decisive hammering-down motion']},
+  {name:'IDEA',cat:'misc',det:'motion',short:'Pinky pops from forehead',instr:'Pinky touches forehead then pops outward and upward — a lightbulb moment!',steps:['Curl all fingers, pinky only extended','Touch pinky to side of forehead','Flick pinky outward and upward','Like an idea popping out of your head']},
+  {name:'LITTLE',cat:'misc',det:'static',short:'Tiny gap between fingers',instr:'Pinch index+thumb leaving a tiny gap — showing a small amount.',steps:['Almost touch index finger to thumb','Leave just a tiny gap between them','Hold this pinch shape clearly','Can move slightly to emphasize "tiny"']},
+  {name:'NEVER',cat:'misc',det:'motion',short:'Wide downward arc swipe',instr:'Flat open hand sweeps in a large downward arc from one side to the other.',steps:['Open flat hand, fingers together','Start with palm facing to one side','Sweep downward in a large arc','End with palm facing down — definitive']},
+  {name:'AGE',cat:'misc',det:'motion',short:'A-hand pulls down from chin',instr:'A-handshape near chin. Move downward and forward — like pulling a long beard.',steps:['A-fist or C-shape near chin','Pull hand downward and forward','Close slightly as you move','Related to the sign for OLD']},
+  {name:'ROCK',cat:'misc',det:'static',short:'Index and pinky extended',instr:'Extend index and pinky (rock on / devil horns). Curl middle and ring fingers in.',steps:['Extend index finger and pinky','Curl middle and ring fingers into palm','Thumb can be in or out','Rock it side to side!']},
+  {name:'CALL',cat:'misc',det:'static',short:'Thumb + pinky like a phone',instr:'Thumb and pinky extended like a phone receiver. Curl other fingers.',steps:['Extend thumb and pinky only','Curl index, middle, ring fingers in','Hold near ear like a phone receiver','Thumb toward mouth, pinky toward ear']},
+  {name:'LOVE',cat:'misc',det:'static',short:'Thumb + index + pinky up',instr:'Extend thumb, index, and pinky — the universal ASL "I Love You" handshape.',steps:['Extend thumb, index finger, and pinky','Curl middle and ring fingers into palm','Hold it proudly facing the camera','Means ILY — I Love You — in ASL']},
+  {name:'ONE',cat:'number',det:'static',short:'Index finger points up',instr:'Index finger straight up. All others curled in.',steps:['Extend only your index finger upward','Curl thumb and all other fingers in','Hold it vertically — clear and still','Keep steady for camera detection']},
+  {name:'TWO',cat:'number',det:'static',short:'V-shape pointing up',instr:'Index and middle up in a clear V/peace shape.',steps:['Extend index and middle fingers','Curl ring, pinky, and thumb in','V pointing upward clearly','Palm can face in or out']},
+  {name:'THREE',cat:'number',det:'static',short:'Thumb + index + middle',instr:'Extend thumb, index, and middle. Ring and pinky curled in.',steps:['Extend thumb, index, and middle finger','Curl ring and pinky fingers','Three fingers clearly displayed','Face palm outward toward camera']},
+  {name:'FOUR',cat:'number',det:'static',short:'Four fingers, thumb tucked',instr:'All four fingers extended upward. Thumb tucked across palm.',steps:['Extend index, middle, ring, and pinky','Tuck thumb across palm','Four fingers clearly upright','Face palm outward']},
+];
+
+const DM={
+  static: {label:'Auto-detectable',icon:'fa-check-circle',dc:'det-static'},
+  motion: {label:'Motion required', icon:'fa-film',        dc:'det-motion'},
+  twohand:{label:'Two-hand sign',   icon:'fa-hands',       dc:'det-twohand'},
+  complex:{label:'Complex sign',    icon:'fa-star',        dc:'det-complex'},
+};
+
+function buildCard(s){
+  const m=DM[s.det];
+  const d=document.createElement('div');
+  d.className=`card ${m.dc}`;
+  d.innerHTML=`
+    <div class="card-strip"></div>
+    <div class="card-body">
+      <div class="card-word">${s.name}</div>
+      <div class="card-cat">${s.cat.toUpperCase()}</div>
+      <div class="card-det"><i class="fas ${m.icon}" style="font-size:10px"></i>${m.label}</div>
+      <div class="card-hint">${s.short}</div>
+    </div>`;
+  d.onclick=()=>openModal(s);
+  return d;
+}
+
+function openModal(s){
+  const m=DM[s.det];
+  ['mbox','mbanner'].forEach(id=>document.getElementById(id).className=document.getElementById(id).className.replace(/ det-\w+/,'')+' '+m.dc);
+  document.getElementById('mword').textContent=s.name;
+  document.getElementById('mbadge').innerHTML=`<i class="fas ${m.icon}"></i>${m.label}`;
+  document.getElementById('mcatbadge').innerHTML=`<i class="fas fa-tag"></i>${s.cat.charAt(0).toUpperCase()+s.cat.slice(1)}`;
+  document.getElementById('minstr').textContent=s.instr;
+  const sl=document.getElementById('msteps');sl.innerHTML='';
+  s.steps.forEach((st,i)=>{const li=document.createElement('li');li.innerHTML=`<div class="stepn">${i+1}</div><span>${st}</span>`;sl.appendChild(li);});
+  document.getElementById('mspeak').onclick=()=>speechSynthesis.speak(new SpeechSynthesisUtterance(s.name));
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');document.body.style.overflow='';}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal();});
+
+let cat='all',q='';
+function render(){
+  const f=SIGNS.filter(s=>(cat==='all'||s.cat===cat)&&(s.name.toLowerCase().includes(q)||s.cat.includes(q)));
+  const g=document.getElementById('grid'),em=document.getElementById('empty');
+  g.innerHTML='';
+  if(!f.length){em.style.display='block';document.getElementById('eq').textContent=document.getElementById('search').value;return;}
+  em.style.display='none';
+  f.forEach(s=>g.appendChild(buildCard(s)));
+}
+document.getElementById('search').addEventListener('input',e=>{q=e.target.value.toLowerCase().trim();render();});
+document.getElementById('pills').addEventListener('click',e=>{
+  const p=e.target.closest('.pill');if(!p)return;
+  document.querySelectorAll('.pill').forEach(x=>x.classList.remove('on'));
+  p.classList.add('on');cat=p.dataset.cat;render();
+});
+document.getElementById('sA').textContent=SIGNS.filter(s=>s.det==='static').length;
+document.getElementById('sM').textContent=SIGNS.filter(s=>s.det==='motion').length;
+document.getElementById('sT').textContent=SIGNS.filter(s=>s.det==='twohand').length;
+document.getElementById('sTot').textContent=SIGNS.length;
+render();
+</script>
+</body>
+</html>
